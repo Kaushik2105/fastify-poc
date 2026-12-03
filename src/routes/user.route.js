@@ -34,6 +34,7 @@ const userRouter = async (fastify, options) => {
     })
 
     fastify.get('/api/users', async(req, reply) => {
+        console.log('This is a request when it\'s accessing the function (taking reference from requestLogger hooks to understand the flow)');
         try {
             const {rows} = await fastify.pg.query('SELECT "firstName", "lastName", email, phone, role FROM users')
             reply.send({

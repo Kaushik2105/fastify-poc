@@ -1,6 +1,8 @@
 import Fastify from 'fastify';
 import fastifyPg from '@fastify/postgres'
 import userRouter from './src/routes/user.route.js';
+import {logIncoming, logCompleted} from './src/hooks/requestLogger.js'
+import {logError} from './src/hooks/errorLogger.js'
 
 
 const fastify = Fastify({
@@ -10,6 +12,10 @@ const fastify = Fastify({
 fastify.register(fastifyPg, {
     connectionString: process.env.CONNECTION_URL
 })
+
+fastify.addHook('onRequest', logIncoming)
+fastify.addHook('onResponse', logCompleted)
+fastify.addHook('onError', logError)
 
 fastify.get('/', async (request, reply) => {
     reply.send({message: 'Hello World!'})
