@@ -27,7 +27,7 @@ const userRouter = async (fastify, options) => {
         reply.code(201);
         return {
             message: 'User created successfully',
-            id: '1234123423412lkj41l2k3412kl341kjh12',
+            id: request.body.id,
             name: request.body.name,
             email: request.body.email
         }
@@ -82,21 +82,24 @@ const userRouter = async (fastify, options) => {
                     data: rows
                 })
             } else {
-                const {rows} = await fastify.pg.query('SELECT "userId", "productId" from wishlists WHERE id = $1', [id])
-                const userName = await fastify.pg.query('SELECT "firstName", "lastName" from users WHERE id = $1', [rows[0].userId])
-                const productName = await fastify.pg.query('SELECT name from products WHERE id = $1', [rows[0].productId])
+                console.log("id -=----------------->", id);
+                const {rows} = await fastify.pg.query('SELECT w."userId", w."productId", u."firstName", u."lastName", p.name from wishlists as w JOIN users as u ON u.id = w."userId" JOIN products as p ON p.id = w."productId" WHERE w.id = $1', [id])
+                // const userName = await fastify.pg.query('SELECT "firstName", "lastName" from users WHERE id = $1', [rows[0].userId])
+                // const productName = await fastify.pg.query('SELECT name from products WHERE id = $1', [rows[0].productId])
                 // console.log('username -------> ', userName);
                 // console.log('productName -------> ', productName);
+                // console.log("rows column -------------------->", rows);
                 reply.send({
-                    message: `${userName.rows[0].firstName} ${userName.rows[0].lastName} has added ${productName.rows[0].name} to their wishlist`,
+                    success: true,
+                    message: `${rows[0].firstName} ${rows[0].lastName} has added ${rows[0].name} to their wishlist`,
                     data: rows,
-                    user: userName.rows[0],
-                    product: productName.rows[0]
+                    user: `${rows[0].firstName} ${rows[0].lastName}`,
+                    product: rows[0].name
                 })
             }
         } catch (err) {
             reply.code(500).send({
-                message: 'Error fetching wishlist item',
+                sucess:false,
                 error: err.message
             })
         }
